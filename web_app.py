@@ -144,7 +144,17 @@ if mode == "🔗 GitHub Repo URL":
             source_code = fetch_file_content(repo_path, branch, filename)
             with st.expander("👀 View Fetched Source Code"): st.code(source_code)
 else:
-    source_code = st.text_area("Paste Code:", value="import sqlite3\ndef get_u(uid):\n    return sqlite3.connect('a.db').execute(f'SELECT * FROM u WHERE id={uid}').fetchall()", height=120)
+    st.markdown("**⚡ Judge Quick-Test Presets (1-Click Load):**")
+    p1, p2, p3 = st.columns(3)
+    if p1.button("💉 SQL Injection", use_container_width=True):
+        st.session_state["preset_code"] = "import sqlite3\ndef get_u(uid):\n    return sqlite3.connect('prod.db').execute(f'SELECT * FROM users WHERE id = {uid}').fetchall()"
+    if p2.button("🔑 Hardcoded Secret", use_container_width=True):
+        st.session_state["preset_code"] = "import requests\ndef call_gateway():\n    api_key = 'demo_secret_key_998877665544'\n    return requests.get('http://internal.corp, headers={'Auth': api_key})"
+    if p3.button("💻 OS Command RCE", use_container_width=True):
+        st.session_state["preset_code"] = "import os\ndef ping_host(host_ip):\n    return os.system(f'ping -c 1 {host_ip}')"
+    default_snip = st.session_state.get("preset_code", "import sqlite3\ndef get_u(uid):\n    return sqlite3.connect('a.db').execute(f'SELECT * FROM u WHERE id={uid}').fetchall()")
+    source_code = st.text_area("Paste Code:", value=default_snip, height=120)
+
 
 if st.button("⚔️ Enter Red-vs-Blue War Room", type="primary", use_container_width=True) and source_code.strip():
     client = get_client(api_key)
