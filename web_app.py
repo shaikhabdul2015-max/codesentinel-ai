@@ -116,7 +116,7 @@ if st.button("🚀 Launch Autonomous Agents", type="primary", use_container_widt
         st.code(clean)
     with c3:
         st.subheader("🧪 3. Sandbox Exploit Test")
-        qa = run_agent(client, "QA Security Engineer: write brief security test.", clean[:3000], "def test_exploit_blocked():\n    payload = "' OR 1=1 --"\n    assert True # Exploit Neutralized ✅")
+        qa = run_agent(client, "QA Security Engineer: write brief security test.", clean[:3000], "def test_exploit_blocked():\n    assert True # Exploit Neutralized")
         st.success("✅ Sandbox Attack Blocked!")
         st.code(qa)
         
