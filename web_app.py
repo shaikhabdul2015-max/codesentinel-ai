@@ -7,7 +7,7 @@ MODEL_NAME = "nvidia/Llama-3_1-Nemotron-70B-Instruct"
 
 def get_client(api_key: str):
     if not api_key: return None
-    return OpenAI(base_url="https://nebius.com", api_key=api_key)
+    return OpenAI(base_url="https://api.studio.https://nebius.com", api_key=api_key)
 
 def run_agent(client, sys_p: str, usr_p: str, fallback: str) -> str:
     if client is None:
@@ -26,7 +26,7 @@ def fetch_github_files(repo_url: str):
         return None, "Please enter a valid GitHub URL"
     repo_path = clean_url.split("github.com/")[1].split("/tree/")[0].split("/blob/")[0]
     for branch in ["main", "master"]:
-        r = requests.get(f"https://github.com{repo_path}/git/trees/{branch}?recursive=1")
+        r = requests.get(f"https://api.https://github.com{repo_path}/git/trees/{branch}?recursive=1")
         if r.status_code == 200:
             exts = (".py", ".js", ".ts", ".tsx", ".jsx", ".java", ".cpp", ".go", ".php")
             files = [i["path"] for i in r.json().get("tree", []) if i["type"] == "blob" and i["path"].endswith(exts)]
@@ -34,12 +34,12 @@ def fetch_github_files(repo_url: str):
     return None, "Repository not found or is private."
 
 def fetch_file_content(repo_path: str, branch: str, file_path: str):
-    r = requests.get(f"https://githubusercontent.com{repo_path}/{branch}/{file_path}")
+    r = requests.get(f"https://raw.githubusercontent.com{repo_path}/{branch}/{file_path}")
     return r.text if r.status_code == 200 else ""
 
 def create_github_pr(gh_token: str, repo_path: str, base_branch: str, file_path: str, new_code: str, audit_summary: str):
     headers = {"Authorization": f"token {gh_token}", "Accept": "application/vnd.github.v3+json"}
-    api_base = f"https://github.com{repo_path}"
+    api_base = f"https://api.https://github.com{repo_path}"
     ref_res = requests.get(f"{api_base}/git/ref/heads/{base_branch}", headers=headers)
     if ref_res.status_code != 200:
         return None, f"Branch error: {ref_res.json().get('message')}"
