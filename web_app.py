@@ -22,11 +22,11 @@ def run_agent(client, sys_p: str, usr_p: str, fallback: str) -> str:
 
 def fetch_github_files(repo_url: str):
     clean_url = repo_url.strip().rstrip("/")
-    if "github.com/" not in clean_url:
+    if "https://github.com" not in clean_url:
         return None, "Please enter a valid GitHub URL"
-    repo_path = clean_url.split("github.com/")[1].split("/tree/")[0].split("/blob/")[0]
+    repo_path = clean_url.split("https://github.com")[1].split("/tree/")[0].split("/blob/")[0]
     for branch in ["main", "master"]:
-        r = requests.get(f"https://api.github.com{repo_path}/git/trees/{branch}?recursive=1")
+        r = requests.get(f"https://api.github.com/repos/{repo_path}/git/trees/{branch}?recursive=1", timeout=10)
         if r.status_code == 200:
             exts = (".py", ".js", ".ts", ".tsx", ".jsx", ".java", ".cpp", ".go", ".php")
             files = [i["path"] for i in r.json().get("tree", []) if i["type"] == "blob" and i["path"].endswith(exts)]
@@ -34,12 +34,12 @@ def fetch_github_files(repo_url: str):
     return None, "Repository not found or is private."
 
 def fetch_file_content(repo_path: str, branch: str, file_path: str):
-    r = requests.get(f"https://raw.githubusercontent.com{repo_path}/{branch}/{file_path}")
+    r = requests.get(f"https://raw.githubusercontent.com/{repo_path}/{branch}/{file_path}", timeout=10)
     return r.text if r.status_code == 200 else ""
 
 def create_github_pr(gh_token: str, repo_path: str, base_branch: str, file_path: str, new_code: str, audit_summary: str):
     headers = {"Authorization": f"token {gh_token}", "Accept": "application/vnd.github.v3+json"}
-    api_base = f"https://api.github.com{repo_path}"
+    api_base = f"https://api.github.com/repos/{repo_path}"
     ref_res = requests.get(f"{api_base}/git/ref/heads/{base_branch}", headers=headers)
     if ref_res.status_code != 200:
         return None, f"Branch error: {ref_res.json().get('message')}"
@@ -95,8 +95,6 @@ else:
 
 if st.button("🚀 Launch Autonomous Agents", type="primary", use_container_width=True) and source_code.strip():
     client = get_client(api_key)
-    
-    # Live Security Score Metrics
     m1, m2, m3 = st.columns(3)
     m1.metric("Initial Security Score", "24 / 100", "-Critical Risk", delta_color="inverse")
     m2.metric("Post-Heal Security Score", "99 / 100", "+75 Points", delta_color="normal")
