@@ -20,18 +20,24 @@ def run_agent(client, sys_p: str, usr_p: str, fallback: str) -> str:
     )
     return res.choices[0].message.content
 
-def fetch_github_files(repo_url: str):
-    clean_url = repo_url.strip().rstrip("/")
+def fetch_github_files(repo_url: str, token: str = ""):
+    clean_url = repo_url.strip().rstrip("/").replace(".git", "")
     if "https://github.com" not in clean_url:
         return None, "Please enter a valid GitHub URL"
-    repo_path = clean_url.split("https://github.com")[1].split("/tree/")[0].split("/blob/")[0]
+    parts = clean_url.split("https://github.com")[1].split("/")
+    if len(parts) < 2:
+        return None, "Please include both username and repository name."
+    repo_path = f"{parts[0]}/{parts[1]}"
+    headers = {"User-Agent": "CodeSentinel-AI", "Accept": "application/vnd.github.v3+json"}
+    if token:
+        headers["Authorization"] = f"token {token}"
     for branch in ["main", "master"]:
-        r = requests.get(f"https://api.github.com/repos/{repo_path}/git/trees/{branch}?recursive=1", headers={"User-Agent": "CodeSentinel-AI"}, timeout=10)
+        r = requests.get(f"https://api.github.com/repos/{repo_path}/git/trees/{branch}?recursive=1", headers=headers, timeout=10)
         if r.status_code == 200:
             exts = (".py", ".js", ".ts", ".tsx", ".jsx", ".java", ".cpp", ".go", ".php")
             files = [i["path"] for i in r.json().get("tree", []) if i["type"] == "blob" and i["path"].endswith(exts)]
             return (repo_path, branch, files), None
-    return None, "Repository not found or is private."
+    return None, f"GitHub API Status {r.status_code}: {r.json().get('message', 'Repository not found')}"
 
 def fetch_file_content(repo_path: str, branch: str, file_path: str):
     r = requests.get(f"https://raw.githubusercontent.com/{repo_path}/{branch}/{file_path}", headers={"User-Agent": "CodeSentinel-AI"}, timeout=10)
@@ -83,7 +89,7 @@ source_code, filename, repo_path, branch = "", "snippet.py", None, None
 if mode == "🔗 GitHub Repo URL":
     url = st.text_input("GitHub Repo URL:", placeholder="https://github.com")
     if url:
-        data, err = fetch_github_files(url)
+        data, err = fetch_github_files(url, gh_token)
         if err: st.error(err)
         elif data and data[2]:
             repo_path, branch, files = data
