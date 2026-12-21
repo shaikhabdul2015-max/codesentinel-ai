@@ -7,7 +7,7 @@ MODEL_NAME = "nvidia/Llama-3_1-Nemotron-70B-Instruct"
 
 def get_client(api_key: str):
     if not api_key: return None
-    return OpenAI(base_url="https://api.studio.nebius.com", api_key=api_key)
+    return OpenAI(base_url="https://api.studio.nebius.com/v1/", api_key=api_key)
 
 def run_agent(client, sys_p: str, usr_p: str, fallback: str) -> str:
     if client is None:
