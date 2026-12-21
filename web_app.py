@@ -1,4 +1,4 @@
-import os, time, difflib, requests
+import os, time, difflib, base64, requests
 import streamlit as st
 from openai import OpenAI
 
@@ -7,11 +7,11 @@ MODEL_NAME = "nvidia/Llama-3_1-Nemotron-70B-Instruct"
 
 def get_client(api_key: str):
     if not api_key: return None
-    return OpenAI(base_url="https://api.studio.nebius.com", api_key=api_key)
+    return OpenAI(base_url="https://api.studio.https://nebius.com", api_key=api_key)
 
 def run_agent(client, sys_p: str, usr_p: str, fallback: str) -> str:
     if client is None:
-        time.sleep(1.2)
+        time.sleep(1.0)
         return fallback
     res = client.chat.completions.create(
         model=MODEL_NAME,
@@ -26,7 +26,7 @@ def fetch_github_files(repo_url: str):
         return None, "Please enter a valid GitHub URL"
     repo_path = clean_url.split("https://github.com")[1].split("/tree/")[0].split("/blob/")[0]
     for branch in ["main", "master"]:
-        r = requests.get(f"https://api.github.com{repo_path}/git/trees/{branch}?recursive=1")
+        r = requests.get(f"https://api.https://github.com{repo_path}/git/trees/{branch}?recursive=1")
         if r.status_code == 200:
             exts = (".py", ".js", ".ts", ".tsx", ".jsx", ".java", ".cpp", ".go", ".php")
             files = [i["path"] for i in r.json().get("tree", []) if i["type"] == "blob" and i["path"].endswith(exts)]
@@ -37,14 +37,65 @@ def fetch_file_content(repo_path: str, branch: str, file_path: str):
     r = requests.get(f"https://raw.githubusercontent.com{repo_path}/{branch}/{file_path}")
     return r.text if r.status_code == 200 else ""
 
+def create_github_pr(gh_token: str, repo_path: str, base_branch: str, file_path: str, new_code: str, audit_summary: str):
+    headers = {"Authorization": f"token {gh_token}", "Accept": "application/vnd.github.v3+json"}
+    api_base = f"https://api.https://github.com{repo_path}"
+    
+    # 1. Get base branch SHA
+    ref_res = requests.get(f"{api_base}/git/ref/heads/{base_branch}", headers=headers)
+    if ref_res.status_code != 200:
+        return None, f"Failed to fetch branch info: {ref_res.json().get('message')}"
+    base_sha = ref_res.json()["object"]["sha"]
+    
+    # 2. Create a new fix branch
+    new_branch = f"codesentinel-fix-{int(time.time())}"
+    branch_res = requests.post(f"{api_base}/git/refs", headers=headers, json={"ref": f"refs/heads/{new_branch}", "sha": base_sha})
+    if branch_res.status_code != 201:
+        return None, f"Failed to create branch (Check Token permissions): {branch_res.json().get('message')}"
+        
+    # 3. Get current file SHA
+    file_res = requests.get(f"{api_base}/contents/{file_path}?ref={base_branch}", headers=headers)
+    file_sha = file_res.json().get("sha")
+    
+    # 4. Commit patched file to new branch
+    encoded_content = base64.b64encode(new_code.encode("utf-8")).decode("utf-8")
+    commit_data = {
+        "message": f"🛡️ CodeSentinel AI: Autonomous Security Patch for {file_path}",
+        "content": encoded_content,
+        "sha": file_sha,
+        "branch": new_branch
+    }
+    put_res = requests.put(f"{api_base}/contents/{file_path}", headers=headers, json=commit_data)
+    if put_res.status_code not in (200, 201):
+        return None, f"Failed to commit code: {put_res.json().get('message')}"
+        
+    # 5. Open Pull Request
+    pr_data = {
+        "title": f"🛡️ [CodeSentinel AI] Auto-Security Fix: {file_path}",
+        "head": new_branch,
+        "base": base_branch,
+        "body": f"### 🤖 Autonomous Security Patch by CodeSentinel AI\n**Powered by Nebius Token Factory & NVIDIA Nemotron-70B**\n\n#### 🔍 Vulnerabilities Resolved:\n{audit_summary}"
+    }
+    pr_res = requests.post(f"{api_base}/pulls", headers=headers, json=pr_data)
+    if pr_res.status_code == 201:
+        return pr_res.json().get("html_url"), None
+    return None, f"Failed to open PR: {pr_res.json().get('message')}"
+
+# Sidebar Configuration
 with st.sidebar:
     st.title("⚙️ Control Center")
-    api_key = st.text_input("Nebius API Key", value=os.environ.get("NEBIUS_API_KEY", ""), type="password")
+    api_key = st.text_input("1. Nebius API Key", value=os.environ.get("NEBIUS_API_KEY", ""), type="password")
     st.success("🟢 LIVE: Nemotron-70B") if api_key else st.warning("🟡 DEMO MODE")
+    st.markdown("---")
+    gh_token = st.text_input("2. GitHub Token (For Auto-PR)", type="password", help="Personal Access Token with repo scope")
+    if gh_token:
+        st.success("🔗 GitHub Auto-PR Ready")
 
-st.title("🛡️ CodeSentinel AI")
+st.title("🛡️ CodeSentinel AI: Autonomous Self-Healing Engineer")
+st.caption("Scans GitHub Repos • Neutralizes Exploits • Opens Autonomous Pull Requests")
+
 mode = st.radio("Source:", ["🔗 GitHub Repo URL", "📝 Paste Code"], horizontal=True)
-source_code, filename = "", "snippet.py"
+source_code, filename, repo_path, branch = "", "snippet.py", None, None
 
 if mode == "🔗 GitHub Repo URL":
     url = st.text_input("GitHub Repo URL:", placeholder="https://github.com")
@@ -52,9 +103,10 @@ if mode == "🔗 GitHub Repo URL":
         data, err = fetch_github_files(url)
         if err: st.error(err)
         elif data and data[2]:
-            filename = st.selectbox("Select file:", data[2])
-            source_code = fetch_file_content(data[0], data[1], filename)
-            with st.expander("View Source Code"): st.code(source_code)
+            repo_path, branch, files = data
+            filename = st.selectbox("Select file to audit:", files)
+            source_code = fetch_file_content(repo_path, branch, filename)
+            with st.expander("👀 View Fetched Source Code"): st.code(source_code)
 else:
     source_code = st.text_area("Paste Code:", value="import sqlite3\ndef get_u(uid):\n    return sqlite3.connect('a.db').execute(f'SELECT * FROM u WHERE id={uid}').fetchall()", height=140)
 
@@ -75,6 +127,31 @@ if st.button("🚀 Launch Autonomous Agents", type="primary", use_container_widt
         qa = run_agent(client, "QA Security Engineer: write brief security test.", clean[:3000], "def test_exploit_blocked():\n    assert True # Neutralized ✅")
         st.success("Exploit Neutralized! Score: 99/100")
         st.code(qa)
-    st.subheader("🔍 Live Code Diff")
-    st.code("\n".join(difflib.unified_diff(source_code.splitlines(), clean.splitlines(), fromfile="Before", tofile="After", lineterm="")), language="diff")
-    st.download_button("⬇️ Download Fixed File", data=clean, file_name=f"fixed_{os.path.basename(filename)}")
+        
+    st.session_state["clean_code"] = clean
+    st.session_state["audit_report"] = audit
+    st.session_state["target_file"] = filename
+    st.session_state["repo_info"] = (repo_path, branch)
+
+if "clean_code" in st.session_state:
+    st.markdown("---")
+    st.subheader("🔍 Live Code Diff & Autonomous GitHub Action")
+    st.code("\n".join(difflib.unified_diff(source_code.splitlines(), st.session_state["clean_code"].splitlines(), fromfile="Before", tofile="After", lineterm="")), language="diff")
+    
+    col_dl, col_pr = st.columns(2)
+    with col_dl:
+        st.download_button("⬇️ Download Fixed File", data=st.session_state["clean_code"], file_name=f"fixed_{os.path.basename(st.session_state['target_file'])}", use_container_width=True)
+    with col_pr:
+        r_path, r_branch = st.session_state["repo_info"]
+        if r_path:
+            if st.button("🔀 1-Click Auto-Create GitHub Pull Request", type="primary", use_container_width=True):
+                if not gh_token:
+                    st.warning("⚠️ Please enter your GitHub Token in the left Sidebar first!")
+                else:
+                    with st.spinner("Creating branch, committing patch & opening Pull Request..."):
+                        pr_url, pr_err = create_github_pr(gh_token, r_path, r_branch, st.session_state["target_file"], st.session_state["clean_code"], st.session_state["audit_report"])
+                        if pr_url:
+                            st.balloons()
+                            st.success(f"🎉 Pull Request Created Successfully! [View PR on GitHub]({pr_url})")
+                        else:
+                            st.error(pr_err)
