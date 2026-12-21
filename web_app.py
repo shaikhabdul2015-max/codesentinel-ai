@@ -26,7 +26,7 @@ def fetch_github_files(repo_url: str):
         return None, "Please enter a valid GitHub URL"
     repo_path = clean_url.split("https://github.com")[1].split("/tree/")[0].split("/blob/")[0]
     for branch in ["main", "master"]:
-        r = requests.get(f"https://api.github.com/repos/{repo_path}/git/trees/{branch}?recursive=1", timeout=10)
+        r = requests.get(f"https://api.github.com/repos/{repo_path}/git/trees/{branch}?recursive=1", headers={"User-Agent": "CodeSentinel-AI"}, timeout=10)
         if r.status_code == 200:
             exts = (".py", ".js", ".ts", ".tsx", ".jsx", ".java", ".cpp", ".go", ".php")
             files = [i["path"] for i in r.json().get("tree", []) if i["type"] == "blob" and i["path"].endswith(exts)]
@@ -34,7 +34,7 @@ def fetch_github_files(repo_url: str):
     return None, "Repository not found or is private."
 
 def fetch_file_content(repo_path: str, branch: str, file_path: str):
-    r = requests.get(f"https://raw.githubusercontent.com/{repo_path}/{branch}/{file_path}", timeout=10)
+    r = requests.get(f"https://raw.githubusercontent.com/{repo_path}/{branch}/{file_path}", headers={"User-Agent": "CodeSentinel-AI"}, timeout=10)
     return r.text if r.status_code == 200 else ""
 
 def create_github_pr(gh_token: str, repo_path: str, base_branch: str, file_path: str, new_code: str, audit_summary: str):
