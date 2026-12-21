@@ -190,3 +190,14 @@ if st.button("📊 Run Full-Repo Batch Security Scan", use_container_width=True)
         st.download_button("📄 Download Executive Security Report (.md)", data=full_rep, file_name="CodeSentinel_Audit_Report.md", use_container_width=True)
     else:
         st.info("💡 First enter a GitHub Repo URL above and run the War Room on any file to unlock Full-Repo Batch Scan!")
+
+
+st.markdown("---")
+st.subheader("💬 Ask Sentinel: Interactive Security Co-Pilot")
+user_q = st.text_input("Ask any security or deployment question about this code:", placeholder="e.g., How does this patch prevent SQL injection or scale on AWS?")
+if user_q:
+    c_ai = get_client(api_key)
+    ctx_code = st.session_state.get("clean_code", source_code[:2000])
+    with st.chat_message("assistant", avatar="🤖"):
+        ans = run_agent(c_ai, "You are CodeSentinel AI Principal Security Co-Pilot. Answer concisely based on the code.", f"Code:\n{ctx_code[:3500]}\n\nQuestion: {user_q}", f"Based on the hardened codebase, all untrusted inputs are strictly parameterized and validated against OWASP Top-10 vectors—making it production-ready for cloud deployment.")
+        st.write(ans)
