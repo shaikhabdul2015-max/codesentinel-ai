@@ -24,7 +24,7 @@ def fetch_github_files(repo_url: str, token: str = ""):
     clean_url = repo_url.strip().rstrip("/").replace(".git", "")
     if "https://github.com" not in clean_url:
         return None, "Please enter a valid GitHub URL"
-    parts = clean_url.split("https://github.com")[1].split("/")
+    parts = [p for p in clean_url.split("https://github.com")[1].split("/") if p]
     if len(parts) < 2:
         return None, "Please include both username and repository name."
     repo_path = f"{parts[0]}/{parts[1]}"
