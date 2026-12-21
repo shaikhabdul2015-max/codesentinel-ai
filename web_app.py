@@ -75,7 +75,10 @@ def create_github_pr(gh_token: str, repo_path: str, base_branch: str, file_path:
 with st.sidebar:
     st.title("⚙️ Control Center")
     api_key = st.text_input("1. Nebius API Key", value=os.environ.get("NEBIUS_API_KEY", ""), type="password")
-    st.success("🟢 LIVE: Nemotron-70B") if api_key else st.warning("🟡 DEMO MODE")
+    if api_key:
+        st.success("🟢 LIVE: Nemotron-70B")
+    else:
+        st.warning("🟡 DEMO MODE")
     st.markdown("---")
     gh_token = st.text_input("2. GitHub Token (For Auto-PR)", type="password")
     if gh_token: st.success("🔗 GitHub Auto-PR Ready")
