@@ -32,7 +32,7 @@ graph TD
 
 ## 🛠️ Quick Start (Local Setup)
 ```bash
-git clone https://github.com codesentinel-ai
+git clone https://github.com
 pip install -r requirements.txt
 streamlit run web_app.py
 ```
