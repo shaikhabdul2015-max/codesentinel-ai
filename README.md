@@ -1,9 +1,11 @@
-# 🛡️ CodeSentinel AI: Autonomous Red-vs-Blue Self-Healing Engineer
+# 🛡️ CodeSentinel AI: Autonomous Red-vs-Blue DevSecOps & Cyber-Deception Platform
 
 [![Powered by Nebius](https://shields.io)](https://nebius.com)
-[![Streamlit App](https://shields.io)](https://streamlit.io)
+[![Live App](https://shields.io)](https://streamlit.app)
+[![CI/CD Guard](https://github.com)](https://github.com)
+[![License: MIT](https://shields.io)](LICENSE)
 
-**CodeSentinel AI** is an autonomous, adversarial multi-agent security engineer powered by **Nebius Token Factory** and **NVIDIA Llama-3.1-Nemotron-70B-Instruct**. Instead of merely flagging static warnings, it simulates a **2-Round Red-vs-Blue War Room**, verifies fixes inside an isolated **Before/After Exploit Sandbox**, maps vulnerabilities to **OWASP Top-10 & CWE**, and opens **1-Click GitHub Pull Requests**.
+**CodeSentinel AI** is an autonomous, self-evolving multi-agent security and cyber-deception engineer powered by **Nebius Token Factory** and **NVIDIA Llama-3.1-Nemotron-70B-Instruct**. Instead of merely flagging static alerts, it orchestrates a **2-Round Red-vs-Blue War Room**, verifies fixes inside an isolated **Before/After Exploit Sandbox**, generates **Active Hacker Honeypot Traps**, and opens **1-Click GitHub Pull Requests**.
 
 ---
 
@@ -16,23 +18,25 @@ graph TD
     C -->|Maps CWE & Exploit Vector| D[🛡️ Round 1: Blue-Team Architect Agent]
     D -->|Patch v1| E{👹 Round 2: Zero-Day Counter-Attack}
     E -->|Probes Edge Cases & DoS| F[🛡️ Round 2: Final Hardened Code]
-    F --> G[⚡ Before/After Exploit Sandbox]
-    G --> H[📊 Full-Repo Risk Graph & Audit Report]
-    G --> I[🔀 1-Click Autonomous GitHub PR]
+    F --> G[⚡ Before/After Exploit Sandbox + Pytest]
+    G --> H[🍯 Active Honeypot Trap & SHA-256 Proof]
+    G --> I[📊 Full-Repo Risk Graph & Certificate]
+    G --> J[🔀 1-Click Autonomous GitHub PR]
 ```
 
-## 🚀 Key Capabilities
-1. **⚔️ Live 2-Round Adversarial Debate:** Red-Team Hacker and Blue-Team Architect battle across two rounds to eliminate both primary flaws and zero-day edge cases.
-2. **📋 Dynamic OWASP Top-10 & CWE Compliance:** Automatically classifies SQL Injection (`CWE-89`), Hardcoded Secrets (`CWE-798`), and RCE (`CWE-78`).
-3. **⚡ Before vs. After Exploit Sandbox:** Proves exploit neutralization by comparing original payload exposure against the hardened AST-verified build.
-4. **📊 Full-Repository Batch Audit & Risk Graph:** Scans entire repositories, visualizes file security scores, and exports downloadable Markdown audit reports.
-5. **🔀 1-Click Autonomous GitHub Pull Request:** Creates a new branch, commits the hardened patch, and opens a live GitHub Pull Request automatically.
-6. **💬 Ask Sentinel Co-Pilot:** Interactive security assistant for deployment and architecture Q&A.
-
+## 🚀 Enterprise & Industry-First Capabilities
+1. **⚔️ Live 2-Round Adversarial Debate:** Red-Team Hacker and Blue-Team Architect battle across two rounds to eliminate primary flaws and zero-day edge cases.
+2. **📋 Dynamic OWASP Top-10 & CWE Compliance:** Automatically detects SQL Injection (`CWE-89`), Secret Exposure (`CWE-798`), and OS Command RCE (`CWE-78`).
+3. **⚡ Before vs. After Exploit Sandbox + Pytest Generator:** Proves payload neutralization and exports runnable `test_security.py` suites.
+4. **🍯 Active Hacker Honeypot & Blast-Radius Simulator:** Generates decoy tarpit traps with Canary Tokens, estimates 6-month breach impact, and issues `SHA-256` tamper-proof seals.
+5. **🧠 Self-Evolving Threat Memory:** Persists learned CWE signatures across sessions and exports official HTML Security Compliance Certificates.
+6. **🔄 Multi-Language Secure Transpiler:** Converts hardened Python routines into memory-safe **Go**, **Rust**, or **TypeScript**.
+7. **🔀 1-Click Autonomous GitHub PR & CI/CD Guard:** Opens live Pull Requests automatically and enforces continuous AST audits via GitHub Actions.
 
 ## 🛠️ Quick Start (Local Setup)
 ```bash
 git clone https://github.com
+cd codesentinel-ai
 pip install -r requirements.txt
 streamlit run web_app.py
 ```
