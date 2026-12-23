@@ -131,7 +131,14 @@ if st.button("⚔️ Enter Red-vs-Blue War Room", type="primary", use_container_
             st.warning(audit_r2)
         with st.chat_message("assistant", avatar="🛡️"):
             st.markdown("**[ROUND 2 - BLUE TEAM FINAL HARDENING]:** Sealing edge cases & enforcing strict validation...")
-            patch_r2 = run_agent(client, "Architect: harden code with type checks & try-except. Output ONLY clean final code.", f"Patch:\n{clean_r1[:4000]}\nFlaws:\n{audit_r2}", "import sqlite3\nfrom typing import List, Tuple, Any\n\ndef get_u(uid: str) -> List[Tuple[Any, ...]]:\n    if not uid or not isinstance(uid, str):\n        raise ValueError('Invalid user identifier')\n    try:\n        with sqlite3.connect('a.db') as db:\n            return db.execute('SELECT * FROM u WHERE id=?', (uid.strip(),)).fetchall()\n    except sqlite3.Error as err:\n        raise RuntimeError(f'Database error: {err}')")
+
+            fb_patch = "# Hardened Parameterized SQL Implementation (OWASP Compliant)\nimport sqlite3\nfrom typing import List, Tuple, Any\n\ndef get_u(uid: str) -> List[Tuple[Any, ...]]:\n    if not uid or not isinstance(uid, str):\n        raise ValueError('Invalid user ID')\n    with sqlite3.connect('prod.db') as db:\n        return db.execute('SELECT * FROM users WHERE id = ?', (uid.strip(),)).fetchall()"
+            if cwe_id == "CWE-798":
+                fb_patch = "# Hardened Environment-Backed Secret Vaulting (OWASP Compliant)\nimport os, requests\n\ndef call_gateway():\n    api_key = os.environ.get('GATEWAY_API_KEY')\n    if not api_key:\n        raise EnvironmentError('Missing GATEWAY_API_KEY in secure vault')\n    return requests.get('https://internal.corp, headers={'Authorization': f'Bearer {api_key}'}, timeout=10)"
+            elif cwe_id == "CWE-78":
+                fb_patch = "# Hardened Subprocess Execution without Shell (OWASP Compliant)\nimport subprocess, ipaddress\n\ndef ping_host(host_ip: str) -> int:\n    ip_obj = ipaddress.ip_address(host_ip.strip())  # Strictly validates IP\n    res = subprocess.run(['ping', '-c', '1', str(ip_obj)], shell=False, check=True, timeout=5)\n    return res.returncode"
+            patch_r2 = run_agent(client, "Architect: harden code with type checks & try-except. Output ONLY clean final code.", f"Patch:\n{clean_r1[:4000]}\nFlaws:\n{audit_r2}", fb_patch)
+
             final_clean = patch_r2.replace("```python", "").replace("```", "").strip()
             st.success("🏆 Defense Verified: Primary & Zero-Day Edge-Case Vectors Neutralized (OWASP Compliant ✅)")
 
