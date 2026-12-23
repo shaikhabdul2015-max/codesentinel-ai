@@ -219,7 +219,7 @@ if st.button("⚡ Transpile Hardened Code", use_container_width=True):
 
 
 st.markdown("---")
-st.subheader("🔮 Industry-First Ajooba: Cyber-Deception Honeypot & Blast-Radius Simulator")
+st.subheader("🔮 Active Cyber-Deception Honeypot & Blast-Radius Simulator")
 c_m1, c_m2 = st.columns(2)
 with c_m1:
     st.markdown("**🍯 Active Hacker Honeypot Trap (Deception Mode)**")
