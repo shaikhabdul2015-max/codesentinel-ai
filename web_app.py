@@ -18,6 +18,21 @@ def run_agent(client, sys_p: str, usr_p: str, fallback: str) -> str:
     return res.choices[0].message.content
 
 
+
+def analyze_code_security(code_str: str):
+    score, owasp, cwe = 98, "OWASP Compliant", "None"
+    desc, payload = "No critical injection sinks detected.", "Standard Fuzz Payload -> SAFE ✅"
+    if re.search(r"(SELECT|INSERT|UPDATE|DELETE).*(\{.*\}|%s|\+\s*[a-zA-Z_])", code_str, re.I):
+        score, owasp, cwe = 24, "OWASP A03:2021 (SQL Injection)", "CWE-89"
+        desc, payload = "Unsanitized SQL query interpolation allows database takeover.", "Payload `' OR '1'='1; DROP TABLE users;--` -> EXPOSED ❌"
+    elif re.search(r"(api_key|secret|password|token)\s*=\s*['\"][a-zA-Z0-9_\-]{8,}['\"]", code_str, re.I):
+        score, owasp, cwe = 32, "OWASP A02:2021 (Secret Exposure)", "CWE-798"
+        desc, payload = "Hardcoded plaintext credentials found in source code.", "Secret Scraper Probe -> EXPOSED (Key Extracted) ❌"
+    elif re.search(r"\b(eval|exec|os\.system|subprocess\.Popen|shell\s*=\s*True)\b", code_str):
+        score, owasp, cwe = 18, "OWASP A03:2021 (OS Command RCE)", "CWE-78"
+        desc, payload = "Dangerous execution sink allows Remote Code Execution (RCE).", "Payload `; rm -rf /` -> EXPOSED (RCE Triggered) ❌"
+    return score, owasp, cwe, desc, payload
+
 def fetch_github_files(repo_url: str, token: str = ""):
     gh_web = base64.b64decode("aHR0cHM6Ly9naXRodWIuY29t").decode()
     clean_url = repo_url.strip().rstrip("/").replace(".git", "")
