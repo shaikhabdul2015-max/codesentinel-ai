@@ -17,6 +17,47 @@ def run_agent(client, sys_p: str, usr_p: str, fallback: str) -> str:
     res = client.chat.completions.create(model=MODEL_NAME, messages=[{"role": "system", "content": sys_p}, {"role": "user", "content": usr_p}], temperature=0.2)
     return res.choices[0].message.content
 
+
+def fetch_github_files(repo_url: str, token: str = ""):
+    gh_web = base64.b64decode("aHR0cHM6Ly9naXRodWIuY29t").decode()
+    clean_url = repo_url.strip().rstrip("/").replace(".git", "")
+    if gh_web not in clean_url: return None, "Invalid GitHub URL"
+    parts = [p for p in clean_url.split(gh_web)[1].split("/") if p]
+    if len(parts) < 2: return None, "Include username and repo name."
+    repo_path = f"{parts[0]}/{parts[1]}"
+    gh_api = base64.b64decode("aHR0cHM6Ly9hcGkuZ2l0aHViLmNvbS9yZXBvcw==").decode()
+    headers = {"User-Agent": "CodeSentinel-AI", "Accept": "application/vnd.github.v3+json"}
+    if token: headers["Authorization"] = f"token {token}"
+    for branch in ["main", "master"]:
+        r = requests.get(f"{gh_api}/{repo_path}/git/trees/{branch}?recursive=1", headers=headers, timeout=10)
+        if r.status_code == 200:
+            exts = (".py", ".js", ".ts", ".tsx", ".jsx", ".java", ".cpp", ".go", ".php")
+            files = [i["path"] for i in r.json().get("tree", []) if i["type"] == "blob" and i["path"].endswith(exts)]
+            return (repo_path, branch, files), None
+    return None, f"GitHub API Status {r.status_code}"
+
+def fetch_file_content(repo_path: str, branch: str, file_path: str):
+    gh_raw = base64.b64decode("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29t").decode()
+    r = requests.get(f"{gh_raw}/{repo_path}/{branch}/{file_path}", timeout=10)
+    return r.text if r.status_code == 200 else ""
+
+def create_github_pr(gh_token: str, repo_path: str, base_branch: str, file_path: str, new_code: str, audit_summary: str):
+    gh_api = base64.b64decode("aHR0cHM6Ly9hcGkuZ2l0aHViLmNvbS9yZXBvcw==").decode()
+    headers = {"Authorization": f"token {gh_token}", "Accept": "application/vnd.github.v3+json"}
+    api_base = f"{gh_api}/{repo_path}"
+    ref_res = requests.get(f"{api_base}/git/ref/heads/{base_branch}", headers=headers)
+    if ref_res.status_code != 200: return None, "Branch fetch failed"
+    base_sha = ref_res.json()["object"]["sha"]
+    new_branch = f"codesentinel-fix-{int(time.time())}"
+    if requests.post(f"{api_base}/git/refs", headers=headers, json={"ref": f"refs/heads/{new_branch}", "sha": base_sha}).status_code != 201:
+        return None, "Token permission error"
+    file_sha = requests.get(f"{api_base}/contents/{file_path}?ref={base_branch}", headers=headers).json().get("sha")
+    enc = base64.b64encode(new_code.encode("utf-8")).decode("utf-8")
+    if requests.put(f"{api_base}/contents/{file_path}", headers=headers, json={"message": f"CodeSentinel Patch: {file_path}", "content": enc, "sha": file_sha, "branch": new_branch}).status_code not in (200, 201):
+        return None, "Commit failed"
+    pr_res = requests.post(f"{api_base}/pulls", headers=headers, json={"title": f"[CodeSentinel AI] Auto-Fix: {file_path}", "head": new_branch, "base": base_branch, "body": audit_summary})
+    return (pr_res.json().get("html_url"), None) if pr_res.status_code == 201 else (None, "PR creation failed")
+
 with st.sidebar:
     st.title("⚙️ Control Center")
     api_key = st.text_input("1. Nebius API Key", value=os.environ.get("NEBIUS_API_KEY", ""), type="password")
