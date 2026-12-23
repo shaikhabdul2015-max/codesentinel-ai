@@ -7,7 +7,7 @@ MODEL_NAME = "nvidia/Llama-3_1-Nemotron-70B-Instruct"
 
 def get_client(api_key: str):
     if not api_key: return None
-    b_url = base64.b64decode("aHR0cHM6Ly9hcGkuc3R1ZGlvLm5lYml1cy5jb20vdjEv").decode()
+    b_url = base64.b64decode("aHR0cHM6Ly9hcGkudG9rZW5mYWN0b3J5LmV1LXNvdXRoMS5uZWJpdXMuY29tL3YxLw==").decode()
     return OpenAI(base_url=b_url, api_key=api_key)
 
 def run_agent(client, sys_p: str, usr_p: str, fallback: str) -> str:
@@ -84,7 +84,7 @@ def create_github_pr(gh_token: str, repo_path: str, base_branch: str, file_path:
 
 with st.sidebar:
     st.title("⚙️ Control Center")
-    api_key = st.text_input("1. Nebius API Key", value=os.environ.get("NEBIUS_API_KEY", ""), type="password")
+    api_key = st.text_input("1. Nebius API Key", value=st.secrets.get("NEBIUS_API_KEY", os.environ.get("NEBIUS_API_KEY", "")), type="password")
     if api_key: st.success("🟢 LIVE: Nemotron-70B")
     else: st.warning("🟡 DEMO MODE")
     st.markdown("---")
