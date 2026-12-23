@@ -28,3 +28,11 @@ graph TD
 4. **📊 Full-Repository Batch Audit & Risk Graph:** Scans entire repositories, visualizes file security scores, and exports downloadable Markdown audit reports.
 5. **🔀 1-Click Autonomous GitHub Pull Request:** Creates a new branch, commits the hardened patch, and opens a live GitHub Pull Request automatically.
 6. **💬 Ask Sentinel Co-Pilot:** Interactive security assistant for deployment and architecture Q&A.
+
+
+## 🛠️ Quick Start (Local Setup)
+```bash
+git clone https://github.com codesentinel-ai
+pip install -r requirements.txt
+streamlit run web_app.py
+```
