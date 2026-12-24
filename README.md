@@ -1,6 +1,6 @@
 # 🛡️ CodeSentinel AI: Autonomous Red-vs-Blue DevSecOps & Cyber-Deception Platform
 
-[![CI/CD Guard](https://github.comshaikhabdul2015-max/codesentinel-ai/actions/workflows/codesentinel.yml/badge.svg)](https://github.comshaikhabdul2015-max/codesentinel-ai/actions)
+[![CI/CD Guard](https://github.com/codesentinel-ai/actions/workflows/codesentinel.yml/badge.svg)](https://github.com/codesentinel-ai/actions)
 [![Live Demo](https://shields.io)](https://streamlit.app)
 [![AI Engine](https://shields.io)](https://nebius.com)
 [![License: MIT](https://shields.io)](LICENSE)
@@ -37,7 +37,7 @@ graph TD
 
 ## 🛠️ Quick Start (Local Setup)
 ```bash
-git clone https://github.comshaikhabdul2015-max/codesentinel-ai.git
+git clone https://github.com/codesentinel-ai.git
 cd codesentinel-ai
 pip install -r requirements.txt
 streamlit run web_app.py
